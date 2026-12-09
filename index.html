@@ -838,6 +838,20 @@
                     </p>
                 </div>
 
+                <!-- BALASAN -->
+                <div class="mt-10 pt-8 border-t border-blue-300/10">
+                    <p class="text-blue-100/70 leading-8 mb-4">
+                        Kalau kamu mau balas, tulis di sini — langsung terkirim ke WhatsApp Mal 💙
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2 mb-4">
+                        <button onclick="isiBalasan('Aku sayang kamu juga 💙')" class="text-xs border border-blue-300/30 px-4 py-2 rounded-full text-blue-100/80 hover:bg-blue-300 hover:text-[#071a2e] transition">Aku sayang kamu juga 💙</button>
+                        <button onclick="isiBalasan('Makasih ya, aku suka banget! 🥺')" class="text-xs border border-blue-300/30 px-4 py-2 rounded-full text-blue-100/80 hover:bg-blue-300 hover:text-[#071a2e] transition">Makasih ya, aku suka banget! 🥺</button>
+                        <button onclick="isiBalasan('Kadonya mana? 😝🎁')" class="text-xs border border-blue-300/30 px-4 py-2 rounded-full text-blue-100/80 hover:bg-blue-300 hover:text-[#071a2e] transition">Kadonya mana? 😝🎁</button>
+                    </div>
+                    <textarea id="balasanText" rows="3" placeholder="Tulis balasanmu di sini..." class="w-full max-w-md mx-auto block bg-white/5 border border-blue-300/30 rounded-2xl p-4 text-sm text-white placeholder:text-blue-100/40 focus:outline-none focus:border-blue-300/60 resize-none"></textarea>
+                    <button onclick="kirimBalasan()" class="mt-4 border border-blue-300/40 px-8 py-3 rounded-full text-sm hover:bg-blue-300 hover:text-[#071a2e] transition duration-300">Kirim balasan ke Mal 💙</button>
+                </div>
+
                 <div class="mt-12 pt-8 border-t border-blue-300/10">
                     <p class="judul italic text-2xl text-blue-100">
                         I love you. 💙

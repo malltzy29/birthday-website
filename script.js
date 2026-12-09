@@ -405,3 +405,20 @@ function kirimPeluk() {
     document.getElementById("hugButton").style.display = "none";
     rayakan({ particleCount: 60, spread: 80 });
 }
+
+// ============ BALASAN KE WHATSAPP ============
+function isiBalasan(teks) {
+    const area = document.getElementById("balasanText");
+    area.value = teks;
+    area.focus();
+}
+function kirimBalasan() {
+    const area = document.getElementById("balasanText");
+    const teks = area.value.trim();
+    if (!teks) {
+        area.focus();
+        return;
+    }
+    const url = "https://wa.me/6289510165059?text=" + encodeURIComponent(teks);
+    window.open(url, "_blank");
+}
