@@ -94,7 +94,7 @@ if (suratSection && suratCard) {
                         "opacity-0",
                         "translate-y-6"
                     );
-                }, 900);
+                }, 400);
 
                 suratObserver.unobserve(entry.target);
             }
@@ -226,22 +226,31 @@ function sembunyikanBubble() {
     giftBubble.classList.add("hidden");
 }
 
-function posisiAcak() {
+function posisiAcak(untuk) {
     const area = gameArea.getBoundingClientRect();
     const w = 90, h = 115;
     const maxX = Math.max(5, area.width - w - 5);
     const maxY = Math.max(5, area.height - h - 5);
-    return {
-        x: 5 + Math.random() * maxX,
-        y: 5 + Math.random() * maxY
-    };
+    for (let coba = 0; coba < 25; coba++) {
+        const x = 5 + Math.random() * maxX;
+        const y = 5 + Math.random() * maxY;
+        let ok = true;
+        for (const g of gifts) {
+            if (g === untuk || !g.el.style.left) continue;
+            const dx = x - parseFloat(g.el.style.left);
+            const dy = y - parseFloat(g.el.style.top);
+            if (dx * dx + dy * dy < 105 * 105) { ok = false; break; }
+        }
+        if (ok) return { x, y };
+    }
+    return { x: 5 + Math.random() * maxX, y: 5 + Math.random() * maxY };
 }
 
 function mulaiMinigame() {
     if (gameStarted) return;
     gameStarted = true;
     gifts.forEach((g) => {
-        const p = posisiAcak();
+        const p = posisiAcak(g);
         g.el.style.left = p.x + "px";
         g.el.style.top = p.y + "px";
     });
@@ -249,7 +258,7 @@ function mulaiMinigame() {
         gifts.forEach((g) => {
             if (g.opened) return;
             if (g.n === 5 && gift5Mode === "follow") return;
-            const p = posisiAcak();
+            const p = posisiAcak(g);
             g.el.style.left = p.x + "px";
             g.el.style.top = p.y + "px";
         });
@@ -291,7 +300,7 @@ const gift5 = gifts[4];
 function menghindar() {
     if (gift5Mode !== "dodge" || dodgesLeft <= 0) return;
     dodgesLeft--;
-    const p = posisiAcak();
+    const p = posisiAcak(g);
     gift5.el.style.left = p.x + "px";
     gift5.el.style.top = p.y + "px";
     tampilkanBubble(teaseMessages[5 - dodgesLeft - 1], 1200);
@@ -376,6 +385,10 @@ function bukaFinale() {
 
 // ============ KUE & LILIN ============
 let lilinPadam = 0;
+function tiupLilinBerikutnya() {
+    const lilin = document.querySelector(".candle:not(.out)");
+    if (lilin) tiupLilin(lilin);
+}
 function tiupLilin(el) {
     if (el.classList.contains("out")) return;
     el.classList.add("out");
@@ -386,25 +399,6 @@ function tiupLilin(el) {
     }
 }
 
-// ============ PELUK VIRTUAL ============
-function kirimPeluk() {
-    const finale = document.getElementById("finale");
-    const hearts = ["💙", "❤️", "💙", "🤗", "💙"];
-    for (let i = 0; i < 14; i++) {
-        const el = document.createElement("span");
-        el.className = "heart-float";
-        el.textContent = hearts[i % hearts.length];
-        el.style.cssText =
-            "position:absolute;z-index:30;pointer-events:none;font-size:28px;" +
-            "left:" + (15 + Math.random() * 70) + "%;" +
-            "top:" + (55 + Math.random() * 25) + "%;";
-        finale.appendChild(el);
-        setTimeout(() => el.remove(), 1800);
-    }
-    document.getElementById("hugMessage").classList.remove("hidden");
-    document.getElementById("hugButton").style.display = "none";
-    rayakan({ particleCount: 60, spread: 80 });
-}
 
 // ============ BALASAN KE WHATSAPP ============
 function isiBalasan(teks) {
