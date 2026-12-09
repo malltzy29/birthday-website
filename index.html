@@ -88,6 +88,14 @@
         .gift.attention .gift-bob {
             animation: wiggle 0.6s ease-in-out infinite;
         }
+        /* Kado 5 yang sudah menyerah: diam, lebih besar, gampang diketuk */
+        .gift.siap .gift-bob {
+            animation: none;
+        }
+        .gift.siap .gift-body,
+        .gift.siap:hover .gift-body {
+            transform: scale(1.25);
+        }
 
         /* Balon */
         @keyframes balloonFloat {

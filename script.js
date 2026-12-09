@@ -192,7 +192,8 @@ let nextGift = 1;
 let gameStarted = false;
 let driftTimer = null;
 let gift5Mode = "kunci"; // kunci | dodge | follow | siap | selesai
-let dodgesLeft = 5;
+const dodgesTotal = isTouch ? 3 : 5;
+let dodgesLeft = dodgesTotal;
 
 const gifts = [1, 2, 3, 4, 5].map((n) => ({
     n,
@@ -257,7 +258,7 @@ function mulaiMinigame() {
     driftTimer = setInterval(() => {
         gifts.forEach((g) => {
             if (g.opened) return;
-            if (g.n === 5 && gift5Mode === "follow") return;
+            if (g.n === 5) return; // kado 5 tidak ikut drift, geraknya hanya dari menghindar
             const p = posisiAcak(g);
             g.el.style.left = p.x + "px";
             g.el.style.top = p.y + "px";
@@ -300,14 +301,15 @@ const gift5 = gifts[4];
 function menghindar() {
     if (gift5Mode !== "dodge" || dodgesLeft <= 0) return;
     dodgesLeft--;
-    const p = posisiAcak(g);
+    const p = posisiAcak(gift5);
     gift5.el.style.left = p.x + "px";
     gift5.el.style.top = p.y + "px";
-    tampilkanBubble(teaseMessages[5 - dodgesLeft - 1], 1200);
+    tampilkanBubble(teaseMessages[dodgesTotal - dodgesLeft - 1], 1200);
     if (dodgesLeft === 0) {
         gift5.el.classList.remove("attention");
         if (isTouch) {
             gift5Mode = "siap";
+            gift5.el.classList.add("siap");
             tampilkanBubble("oke, aku menyerah — ketuk aku! 💙");
         } else {
             gift5Mode = "follow";
