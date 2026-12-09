@@ -82,7 +82,7 @@
 
     </main>
 <!-- SECTION 2 -->
-<section id="cerita" class="min-h-screen bg-[#f4f8fc] text-[#071a2e] flex items-center px-6 py-12 md:py-24">
+<section id="cerita" class="hidden min-h-screen bg-[#f4f8fc] text-[#071a2e] flex items-center px-6 py-12 md:py-24">
     <div class="max-w-2xl mx-auto">
 
         <p class="text-blue-500 text-sm tracking-[0.25em] uppercase mb-6">
@@ -126,7 +126,7 @@
 
 </section>
 <!-- SECTION 3 -->
-<section id="memory" class="min-h-screen bg-[#071a2e] text-white px-6 py-24">
+<section id="memory" class="hidden min-h-screen bg-[#071a2e] text-white px-6 py-24">
 
     <div class="max-w-5xl mx-auto">
 
@@ -196,7 +196,7 @@
 
 <p class="text-blue-100/60 leading-8">
     Yang awalnya cuma bisa aku lihat lewat layar,
-    akhirnya bisa gue temui secara langsung.
+    akhirnya bisa aku temui secara langsung.
     Rasanya agak lucu kalau inget awalnya kita cuma
     kenal dari Roblox, terus akhirnya bisa foto bareng
     di dunia nyata.
@@ -234,13 +234,24 @@
 
         </div>
 
+        <!-- TOMBOL -->
+        <div class="text-center mt-16">
+            <button
+                onclick="scrollKeSurat()"
+                class="text-blue-300 border-b border-blue-300/40 pb-1
+                       hover:border-blue-300 transition"
+            >
+                lanjut baca surat →
+            </button>
+        </div>
+
     </div>
 
 </section>
 <!-- SECTION 4 -->
 <section
     id="surat"
-    class="min-h-screen bg-[#f4f8fc] text-[#071a2e] px-6 py-24"
+    class="hidden min-h-screen bg-[#f4f8fc] text-[#071a2e] px-6 py-24"
 >
 
     <div class="max-w-3xl mx-auto w-full">
@@ -416,7 +427,7 @@
 <!-- SECTION 5 - SURPRISE -->
 <section
     id="surprise"
-    class="min-h-screen bg-[#071a2e] text-white flex items-center justify-center px-6 py-24"
+    class="hidden min-h-screen bg-[#071a2e] text-white flex items-center justify-center px-6 py-24"
 >
 
     <div class="max-w-3xl mx-auto w-full text-center">

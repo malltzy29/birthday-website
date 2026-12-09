@@ -1,19 +1,29 @@
-function mulaiCerita() {
-    document.getElementById("cerita").scrollIntoView({
-        behavior: "smooth"
+function tampilkanDanScroll(id) {
+    const el = document.getElementById(id);
+    el.classList.remove("hidden");
+    requestAnimationFrame(() => {
+        el.scrollIntoView({
+            behavior: "smooth"
+        });
     });
 }
 
+function mulaiCerita() {
+    tampilkanDanScroll("cerita");
+}
+
 function scrollKeMemory() {
-    document.getElementById("memory").scrollIntoView({
-        behavior: "smooth"
-    });
+    tampilkanDanScroll("memory");
 }
+
+function scrollKeSurat() {
+    tampilkanDanScroll("surat");
+}
+
 function scrollKeSurprise() {
-    document.getElementById("surprise").scrollIntoView({
-        behavior: "smooth"
-    });
+    tampilkanDanScroll("surprise");
 }
+
 function bukaSurprise() {
 
     const pesan = document.getElementById("pesanSurprise");
