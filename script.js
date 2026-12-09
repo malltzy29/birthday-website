@@ -44,6 +44,9 @@ function bukaSurprise() {
                 "pointer-events-none"
             );
 
+            rayakan({ particleCount: 120, spread: 100 });
+            setTimeout(() => rayakan({ particleCount: 80, spread: 120, origin: { y: 0.4 } }), 400);
+
         });
     });
 }
@@ -102,4 +105,302 @@ if (suratSection && suratCard) {
     });
 
     suratObserver.observe(suratSection);
+}
+
+// ============ CONFETTI ============
+function rayakan(opts) {
+    if (typeof window.confetti === "function") {
+        window.confetti(Object.assign(
+            { particleCount: 80, spread: 70, origin: { y: 0.6 } },
+            opts || {}
+        ));
+    } else {
+        confettiDarurat();
+    }
+}
+
+function confettiDarurat() {
+    const colors = ["#60a5fa", "#f472b6", "#facc15", "#34d399", "#a78bfa"];
+    for (let i = 0; i < 60; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.cssText =
+            "position:fixed;top:-10px;z-index:80;width:8px;height:14px;pointer-events:none;" +
+            "left:" + (Math.random() * 100) + "vw;background:" + colors[i % colors.length] + ";" +
+            "transform:rotate(" + Math.floor(Math.random() * 360) + "deg);";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+    }
+}
+
+function rayakanBesar() {
+    rayakan({ particleCount: 160, spread: 100, origin: { y: 0.5 } });
+    setTimeout(() => rayakan({ particleCount: 100, angle: 60, spread: 60, origin: { x: 0, y: 0.7 } }), 250);
+    setTimeout(() => rayakan({ particleCount: 100, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } }), 450);
+    setTimeout(() => rayakan({ particleCount: 120, spread: 120, origin: { y: 0.4 } }), 700);
+}
+
+// ============ PROGRESS BACA ============
+const progressBar = document.getElementById("progressBar");
+function perbaruiProgress() {
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const persen = total > 0 ? (window.scrollY / total) * 100 : 0;
+    progressBar.style.width = persen + "%";
+}
+window.addEventListener("scroll", perbaruiProgress, { passive: true });
+window.addEventListener("resize", perbaruiProgress);
+perbaruiProgress();
+
+// ============ LIGHTBOX ============
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+function bukaLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.remove("hidden");
+    lightbox.classList.add("flex");
+    document.body.style.overflow = "hidden";
+}
+function tutupLightbox() {
+    lightbox.classList.add("hidden");
+    lightbox.classList.remove("flex");
+    document.body.style.overflow = "";
+}
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !lightbox.classList.contains("hidden")) {
+        tutupLightbox();
+    }
+});
+
+// ============ MINIGAME KADO ============
+const giftMessages = {
+    1: "Kado pertama — untuk awal cerita kita. Dari sekadar ketemu di game, ternyata kamu jadi orang yang paling aku tungguin kabarnya. 💙",
+    2: "Kado kedua — untuk semua jokes yang nyambung. Ngobrol sama kamu nggak pernah bosenin, malah selalu bikin pengen lanjut terus.",
+    3: "Kado ketiga — untuk pelukan sebelum aku berangkat ke Bali. Buat kamu mungkin cuma pelukan biasa, buat aku itu momen yang aku simpan sampai sekarang.",
+    4: "Kado keempat — makasih udah nemenin aku selama ini, nerima aku apa adanya, dan masih bertahan. Aku bersyukur banget ketemu kamu."
+};
+
+const gameArea = document.getElementById("gameArea");
+const giftMessageBox = document.getElementById("giftMessage");
+const giftMessageText = document.getElementById("giftMessageText");
+const giftCountEl = document.getElementById("giftCount");
+const giftBubble = document.getElementById("giftBubble");
+
+const isTouch = window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+
+let nextGift = 1;
+let gameStarted = false;
+let driftTimer = null;
+let gift5Mode = "kunci"; // kunci | dodge | follow | siap | selesai
+let dodgesLeft = 5;
+
+const gifts = [1, 2, 3, 4, 5].map((n) => ({
+    n,
+    el: document.getElementById("gift" + n),
+    opened: false
+}));
+
+const teaseMessages = [
+    "ih, hampir! 😝",
+    "kejar aku dulu!",
+    "belum boleh dibuka!",
+    "ayo, tangkap aku!",
+    "capek? aku juga 😝"
+];
+
+function tampilkanPesan(teks) {
+    giftMessageText.textContent = teks;
+    giftMessageBox.classList.remove("opacity-0", "translate-y-4");
+}
+
+function tampilkanBubble(teks, lamaMs) {
+    giftBubble.textContent = teks;
+    giftBubble.classList.remove("hidden");
+    clearTimeout(giftBubble._timer);
+    if (lamaMs) {
+        giftBubble._timer = setTimeout(() => giftBubble.classList.add("hidden"), lamaMs);
+    }
+}
+function sembunyikanBubble() {
+    clearTimeout(giftBubble._timer);
+    giftBubble.classList.add("hidden");
+}
+
+function posisiAcak() {
+    const area = gameArea.getBoundingClientRect();
+    const w = 90, h = 115;
+    const maxX = Math.max(5, area.width - w - 5);
+    const maxY = Math.max(5, area.height - h - 5);
+    return {
+        x: 5 + Math.random() * maxX,
+        y: 5 + Math.random() * maxY
+    };
+}
+
+function mulaiMinigame() {
+    if (gameStarted) return;
+    gameStarted = true;
+    gifts.forEach((g) => {
+        const p = posisiAcak();
+        g.el.style.left = p.x + "px";
+        g.el.style.top = p.y + "px";
+    });
+    driftTimer = setInterval(() => {
+        gifts.forEach((g) => {
+            if (g.opened) return;
+            if (g.n === 5 && gift5Mode === "follow") return;
+            const p = posisiAcak();
+            g.el.style.left = p.x + "px";
+            g.el.style.top = p.y + "px";
+        });
+    }, 1100);
+}
+
+function scrollKeMinigame() {
+    tampilkanDanScroll("minigame");
+    setTimeout(mulaiMinigame, 600);
+}
+
+function bukaKado(n) {
+    const g = gifts[n - 1];
+    if (!g || g.opened) return;
+    if (n !== nextGift) {
+        tampilkanPesan("Buka kado " + nextGift + " dulu ya 💙");
+        return;
+    }
+    if (n === 5) return; // kado 5 punya logika sendiri
+    g.opened = true;
+    g.el.classList.add("opened");
+    g.el.querySelector(".gift-body").textContent = "💝";
+    giftCountEl.textContent = String(n);
+    tampilkanPesan(giftMessages[n]);
+    rayakan({ particleCount: 50, spread: 70 });
+    nextGift++;
+    if (nextGift <= 5) {
+        gifts[nextGift - 1].el.classList.remove("locked");
+    }
+    if (nextGift === 5) {
+        gift5Mode = "dodge";
+        gifts[4].el.classList.add("attention");
+        setTimeout(() => tampilkanPesan("Kado terakhir... hati-hati, dia agak nakal 😝"), 2600);
+    }
+}
+
+const gift5 = gifts[4];
+
+function menghindar() {
+    if (gift5Mode !== "dodge" || dodgesLeft <= 0) return;
+    dodgesLeft--;
+    const p = posisiAcak();
+    gift5.el.style.left = p.x + "px";
+    gift5.el.style.top = p.y + "px";
+    tampilkanBubble(teaseMessages[5 - dodgesLeft - 1], 1200);
+    if (dodgesLeft === 0) {
+        gift5.el.classList.remove("attention");
+        if (isTouch) {
+            gift5Mode = "siap";
+            tampilkanBubble("oke, aku menyerah — ketuk aku! 💙");
+        } else {
+            gift5Mode = "follow";
+            tampilkanBubble("oke oke, aku menyerah... klik aku 💙");
+        }
+    }
+}
+
+gift5.el.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "touch") return;
+    if (gift5Mode === "dodge") menghindar();
+});
+gift5.el.addEventListener("pointerdown", (e) => {
+    if (gift5Mode === "dodge") {
+        e.preventDefault();
+        menghindar();
+    }
+});
+gift5.el.addEventListener("click", () => {
+    if (gift5Mode === "follow" || gift5Mode === "siap") bukaFinale();
+});
+
+gameArea.addEventListener("pointermove", (e) => {
+    if (gift5Mode !== "follow") return;
+    const r = gameArea.getBoundingClientRect();
+    const x = Math.max(5, Math.min(e.clientX - r.left - 45, r.width - 95));
+    const y = Math.max(5, Math.min(e.clientY - r.top - 45, r.height - 115));
+    gift5.el.style.left = x + "px";
+    gift5.el.style.top = y + "px";
+});
+
+gifts.forEach((g) => {
+    g.el.addEventListener("click", () => bukaKado(g.n));
+    g.el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (g.n === 5) {
+                if (gift5Mode === "dodge") menghindar();
+                else if (gift5Mode === "follow" || gift5Mode === "siap") bukaFinale();
+            } else {
+                bukaKado(g.n);
+            }
+        }
+    });
+});
+
+window.addEventListener("resize", () => {
+    if (!gameStarted) return;
+    const r = gameArea.getBoundingClientRect();
+    gifts.forEach((g) => {
+        const x = Math.max(5, Math.min(parseFloat(g.el.style.left) || 0, r.width - 95));
+        const y = Math.max(5, Math.min(parseFloat(g.el.style.top) || 0, r.height - 115));
+        g.el.style.left = x + "px";
+        g.el.style.top = y + "px";
+    });
+});
+
+function bukaFinale() {
+    if (gift5Mode === "selesai") return;
+    gift5Mode = "selesai";
+    if (driftTimer) clearInterval(driftTimer);
+    gift5.opened = true;
+    gift5.el.classList.add("opened");
+    gift5.el.querySelector(".gift-body").textContent = "💝";
+    giftCountEl.textContent = "5";
+    sembunyikanBubble();
+    tampilkanPesan("Kamu berhasil menangkap kado terakhir! 💙");
+    const finale = document.getElementById("finale");
+    finale.classList.remove("hidden");
+    rayakanBesar();
+    setTimeout(() => {
+        finale.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 350);
+}
+
+// ============ KUE & LILIN ============
+let lilinPadam = 0;
+function tiupLilin(el) {
+    if (el.classList.contains("out")) return;
+    el.classList.add("out");
+    lilinPadam++;
+    if (lilinPadam >= 5) {
+        document.getElementById("wishText").classList.remove("hidden");
+        rayakan({ particleCount: 120, spread: 100 });
+    }
+}
+
+// ============ PELUK VIRTUAL ============
+function kirimPeluk() {
+    const finale = document.getElementById("finale");
+    const hearts = ["💙", "❤️", "💙", "🤗", "💙"];
+    for (let i = 0; i < 14; i++) {
+        const el = document.createElement("span");
+        el.className = "heart-float";
+        el.textContent = hearts[i % hearts.length];
+        el.style.cssText =
+            "position:absolute;z-index:30;pointer-events:none;font-size:28px;" +
+            "left:" + (15 + Math.random() * 70) + "%;" +
+            "top:" + (55 + Math.random() * 25) + "%;";
+        finale.appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+    }
+    document.getElementById("hugMessage").classList.remove("hidden");
+    document.getElementById("hugButton").style.display = "none";
+    rayakan({ particleCount: 60, spread: 80 });
 }

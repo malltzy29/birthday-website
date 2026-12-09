@@ -7,6 +7,7 @@
     <title>Untuk Aul 💙</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,10 +37,108 @@
                 transform: translateY(0);
             }
         }
+
+        /* Kado minigame */
+        .gift {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: left 0.45s ease, top 0.45s ease;
+            outline: none;
+        }
+        .gift:focus-visible {
+            outline: 2px solid #93c5fd;
+            outline-offset: 4px;
+            border-radius: 12px;
+        }
+        .gift.locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .gift.opened {
+            cursor: default;
+        }
+        .gift .gift-bob {
+            animation: giftBob 2.2s ease-in-out infinite;
+        }
+        .gift.opened .gift-bob {
+            animation: none;
+        }
+        .gift:hover .gift-body {
+            transform: scale(1.1) rotate(-3deg);
+        }
+        .gift.locked:hover .gift-body,
+        .gift.opened:hover .gift-body {
+            transform: none;
+        }
+        .gift-body {
+            transition: transform 0.3s ease;
+        }
+        @keyframes giftBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-7deg); }
+            75% { transform: rotate(7deg); }
+        }
+        .gift.attention .gift-bob {
+            animation: wiggle 0.6s ease-in-out infinite;
+        }
+
+        /* Balon */
+        @keyframes balloonFloat {
+            from { transform: translateY(0); }
+            to { transform: translateY(-640px); }
+        }
+        .balloon {
+            position: absolute;
+            bottom: -140px;
+            animation: balloonFloat 9s linear infinite;
+        }
+
+        /* Lilin */
+        @keyframes flameFlicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.15) rotate(2deg); }
+        }
+        .flame {
+            animation: flameFlicker 0.5s ease-in-out infinite;
+            transform-origin: 50% 100%;
+        }
+        .candle { cursor: pointer; }
+        .candle.out { cursor: default; }
+        .candle.out .flame { display: none; }
+
+        /* Confetti darurat */
+        @keyframes confettiFall {
+            to { transform: translateY(105vh) rotate(720deg); opacity: 0.8; }
+        }
+        .confetti-piece {
+            animation: confettiFall 3s ease-in forwards;
+        }
+
+        /* Hati melayang */
+        @keyframes heartFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-160px) scale(1.4); opacity: 0; }
+        }
+        .heart-float {
+            animation: heartFloat 1.6s ease-out forwards;
+        }
+
+        /* Lightbox */
+        #lightbox { transition: opacity 0.3s ease; }
     </style>
 </head>
 
 <body class="bg-[#071a2e] text-white">
+    <!-- PROGRESS BACA -->
+    <div id="progressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-400 to-blue-300 z-[60] w-0"></div>
+
     <!-- MUSIK BACKGROUND -->
     <audio id="bgMusic" autoplay loop preload="auto">
         <source src="music/lagu.mp3" type="audio/mpeg">
@@ -153,7 +252,8 @@
             <img
     src="images/roblox.jpg"
     alt="Awal cerita kita"
-    class="w-full h-72 object-cover object-center rounded-2xl transition-transform duration-500 hover:scale-[1.02]"
+    onclick="bukaLightbox('images/roblox.jpg')"
+    class="w-full h-72 object-cover object-center rounded-2xl transition-transform duration-500 hover:scale-[1.02] cursor-pointer"
 >
 
             <div>
@@ -182,7 +282,8 @@
             <img
     src="images/real-life-1.jpg"
     alt="Kenangan kita"
-    class="w-full h-72 object-cover object-center rounded-2xl transition-transform duration-500 hover:scale-[1.02] md:order-2"
+    onclick="bukaLightbox('images/real-life-1.jpg')"
+    class="w-full h-72 object-cover object-center rounded-2xl transition-transform duration-500 hover:scale-[1.02] md:order-2 cursor-pointer"
 >
 
             <div class="md:order-1">
@@ -211,7 +312,8 @@
             <img
     src="images/real-life-2.jpg"
     alt="Kenangan kita"
-    class="w-full h-72 object-cover object-center rounded-2xl transition-transform duration-500 hover:scale-[1.02]"
+    onclick="bukaLightbox('images/real-life-2.jpg')"
+    class="w-full h-72 object-cover object-center rounded-2xl transition-transform duration-500 hover:scale-[1.02] cursor-pointer"
 >
 
             <div>
@@ -503,9 +605,189 @@
 
         </div>
 
+        <!-- TOMBOL KE MINIGAME -->
+        <div class="mt-14">
+            <button
+                onclick="scrollKeMinigame()"
+                class="border border-blue-300/40 px-8 py-3 rounded-full
+                       text-sm hover:bg-blue-300 hover:text-[#071a2e]
+                       transition duration-300"
+            >
+                satu kejutan lagi →
+            </button>
+        </div>
+
     </div>
 
 </section>
+<!-- SECTION 6 - MINIGAME -->
+<section id="minigame" class="hidden min-h-screen bg-[#071a2e] text-white px-6 py-24">
+    <div class="max-w-3xl mx-auto text-center">
+
+        <p class="text-blue-300 text-sm tracking-[0.25em] uppercase mb-5">
+            satu permainan kecil
+        </p>
+
+        <h2 class="judul text-4xl md:text-5xl leading-tight mb-6">
+            Ada 5 kado buat kamu.
+        </h2>
+
+        <p class="text-blue-100/60 leading-8 mb-3">
+            Buka satu per satu, dari nomor 1 sampai 5.
+            Tiap kado ada kata-kata buat kamu.
+        </p>
+
+        <p class="text-blue-100/40 text-sm mb-2">
+            Tapi hati-hati... kado terakhir agak nakal. 😝
+        </p>
+
+        <p class="text-blue-100/40 text-sm mb-10">
+            Kado dibuka: <span id="giftCount" class="text-blue-300 font-medium">0</span>/5
+        </p>
+
+        <!-- AREA PERMAINAN -->
+        <div id="gameArea" class="relative w-full h-[340px] md:h-[400px] rounded-3xl border border-blue-300/20 bg-[#0a2338] overflow-hidden">
+
+            <div class="gift" id="gift1" data-gift="1" role="button" tabindex="0" aria-label="Kado 1" style="left: 8%; top: 12%;">
+                <div class="gift-bob">
+                    <div class="gift-body text-6xl md:text-7xl leading-none">🎁</div>
+                    <div class="text-center text-xs mt-2 text-blue-100/80">1</div>
+                </div>
+            </div>
+
+            <div class="gift locked" id="gift2" data-gift="2" role="button" tabindex="0" aria-label="Kado 2" style="left: 38%; top: 55%;">
+                <div class="gift-bob">
+                    <div class="gift-body text-6xl md:text-7xl leading-none">🎁</div>
+                    <div class="text-center text-xs mt-2 text-blue-100/80">2</div>
+                </div>
+            </div>
+
+            <div class="gift locked" id="gift3" data-gift="3" role="button" tabindex="0" aria-label="Kado 3" style="left: 65%; top: 10%;">
+                <div class="gift-bob">
+                    <div class="gift-body text-6xl md:text-7xl leading-none">🎁</div>
+                    <div class="text-center text-xs mt-2 text-blue-100/80">3</div>
+                </div>
+            </div>
+
+            <div class="gift locked" id="gift4" data-gift="4" role="button" tabindex="0" aria-label="Kado 4" style="left: 78%; top: 55%;">
+                <div class="gift-bob">
+                    <div class="gift-body text-6xl md:text-7xl leading-none">🎁</div>
+                    <div class="text-center text-xs mt-2 text-blue-100/80">4</div>
+                </div>
+            </div>
+
+            <div class="gift locked" id="gift5" data-gift="5" role="button" tabindex="0" aria-label="Kado 5" style="left: 42%; top: 25%;">
+                <div class="gift-bob">
+                    <div class="gift-body text-6xl md:text-7xl leading-none">🎁</div>
+                    <div class="text-center text-xs mt-2 text-blue-100/80">5</div>
+                </div>
+                <div id="giftBubble" class="hidden absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 w-44 text-center bg-white text-[#071a2e] text-xs leading-5 px-3 py-2 rounded-2xl shadow-lg"></div>
+            </div>
+
+        </div>
+
+        <!-- PESAN KADO -->
+        <div id="giftMessage" class="mt-8 opacity-0 translate-y-4 transition-all duration-500 min-h-[72px]">
+            <p id="giftMessageText" class="text-blue-100/80 leading-8 max-w-xl mx-auto"></p>
+        </div>
+
+        <!-- FINALE -->
+        <div id="finale" class="hidden mt-16 relative overflow-hidden rounded-3xl border border-blue-300/20 bg-[#0a2338] p-8 md:p-12">
+            <div class="balloon text-5xl" style="left: 6%; animation-delay: 0s;">🎈</div>
+            <div class="balloon text-6xl" style="left: 20%; animation-delay: 1.5s; filter: hue-rotate(120deg);">🎈</div>
+            <div class="balloon text-5xl" style="left: 70%; animation-delay: 0.8s; filter: hue-rotate(220deg);">🎈</div>
+            <div class="balloon text-6xl" style="left: 86%; animation-delay: 2.2s; filter: hue-rotate(300deg);">🎈</div>
+
+            <div class="relative">
+                <p class="text-blue-300 text-sm tracking-[0.25em] uppercase mb-5">
+                    dan akhirnya...
+                </p>
+
+                <h3 class="judul text-4xl md:text-5xl leading-tight mb-6">
+                    Selamat Ulang Tahun, Aul! 💙🎂
+                </h3>
+
+                <p class="text-blue-100/70 leading-8 max-w-xl mx-auto mb-10">
+                    Semoga di umur yang baru ini banyak hal baik datang ke hidup kamu.
+                    Semoga kamu selalu punya alasan buat senyum, dan semua yang kamu
+                    pengen pelan-pelan bisa tercapai. Makasih udah jadi bagian
+                    dari cerita aku sampai sejauh ini — dan semoga cerita kita
+                    masih punya banyak halaman lagi.
+                </p>
+
+                <!-- KUE ULANG TAHUN -->
+                <div class="mx-auto w-64">
+                    <div class="flex justify-center gap-4 mb-1">
+                        <div class="candle" onclick="tiupLilin(this)">
+                            <div class="flame w-3 h-4 mx-auto bg-gradient-to-t from-orange-400 to-yellow-300 shadow-[0_0_12px_2px_rgba(253,224,71,0.7)]" style="border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;"></div>
+                            <div class="w-2 h-8 mx-auto bg-white rounded-sm"></div>
+                        </div>
+                        <div class="candle" onclick="tiupLilin(this)">
+                            <div class="flame w-3 h-4 mx-auto bg-gradient-to-t from-orange-400 to-yellow-300 shadow-[0_0_12px_2px_rgba(253,224,71,0.7)]" style="border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;"></div>
+                            <div class="w-2 h-8 mx-auto bg-white rounded-sm"></div>
+                        </div>
+                        <div class="candle" onclick="tiupLilin(this)">
+                            <div class="flame w-3 h-4 mx-auto bg-gradient-to-t from-orange-400 to-yellow-300 shadow-[0_0_12px_2px_rgba(253,224,71,0.7)]" style="border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;"></div>
+                            <div class="w-2 h-8 mx-auto bg-white rounded-sm"></div>
+                        </div>
+                        <div class="candle" onclick="tiupLilin(this)">
+                            <div class="flame w-3 h-4 mx-auto bg-gradient-to-t from-orange-400 to-yellow-300 shadow-[0_0_12px_2px_rgba(253,224,71,0.7)]" style="border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;"></div>
+                            <div class="w-2 h-8 mx-auto bg-white rounded-sm"></div>
+                        </div>
+                        <div class="candle" onclick="tiupLilin(this)">
+                            <div class="flame w-3 h-4 mx-auto bg-gradient-to-t from-orange-400 to-yellow-300 shadow-[0_0_12px_2px_rgba(253,224,71,0.7)]" style="border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;"></div>
+                            <div class="w-2 h-8 mx-auto bg-white rounded-sm"></div>
+                        </div>
+                    </div>
+                    <div class="mx-auto w-40 h-10 bg-pink-300 rounded-t-2xl"></div>
+                    <div class="mx-auto w-48 h-10 bg-rose-200"></div>
+                    <div class="mx-auto w-56 h-10 bg-pink-200 rounded-b-2xl"></div>
+                    <div class="mx-auto w-64 h-2 bg-white/20 rounded-full mt-1"></div>
+                </div>
+
+                <p class="text-blue-100/50 text-sm mt-4">
+                    Klik lilinnya untuk meniup... tiup semua sambil ucapkan harapanmu 🤫
+                </p>
+
+                <p id="wishText" class="hidden mt-6 text-blue-100 leading-8">
+                    Semua lilin padam! Semoga semua harapanmu tahun ini terkabul, Aul. 💙
+                </p>
+
+                <div class="mt-10">
+                    <button
+                        id="hugButton"
+                        onclick="kirimPeluk()"
+                        class="border border-blue-300/40 px-8 py-3 rounded-full
+                               text-sm hover:bg-blue-300 hover:text-[#071a2e]
+                               transition duration-300"
+                    >
+                        Kirim peluk virtual 🤗
+                    </button>
+                    <p id="hugMessage" class="hidden mt-4 text-blue-100/80">
+                        Peluk virtual terkirim! 🤗💙 Aku sayang kamu.
+                    </p>
+                </div>
+
+                <div class="mt-12 pt-8 border-t border-blue-300/10">
+                    <p class="judul italic text-2xl text-blue-100">
+                        I love you. 💙
+                    </p>
+                    <p class="text-blue-100/40 text-sm mt-3">
+                        — Mal
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="fixed inset-0 z-[70] bg-black/85 hidden items-center justify-center p-4" onclick="tutupLightbox()">
+    <img id="lightboxImg" src="" alt="Foto kenangan" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl">
+    <button class="absolute top-4 right-5 text-white text-4xl leading-none" aria-label="Tutup" onclick="tutupLightbox()">×</button>
+    <p class="absolute bottom-5 left-0 right-0 text-center text-white/70 text-sm">Klik di mana saja untuk menutup</p>
+</div>
     <!-- MUSIK SCRIPT -->
     <script>
         const bgMusic = document.getElementById("bgMusic");
