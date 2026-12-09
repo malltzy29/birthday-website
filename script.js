@@ -413,6 +413,23 @@ function kirimBalasan() {
         area.focus();
         return;
     }
-    const url = "https://wa.me/6289510165059?text=" + encodeURIComponent(teks);
-    window.open(url, "_blank");
+    const pesan = encodeURIComponent(teks);
+    const webUrl = "https://wa.me/6289510165059?text=" + pesan;
+    // Buka aplikasi WhatsApp langsung (di HP langsung ke chat, tanpa halaman perantara).
+    // Kalau aplikasi tidak ada (mis. desktop tanpa WA), buka wa.me sebagai cadangan.
+    const fallback = setTimeout(function() {
+        window.open(webUrl, "_blank");
+    }, 1800);
+    const h = function() {
+        if (document.hidden) {
+            clearTimeout(fallback);
+            document.removeEventListener("visibilitychange", h);
+        }
+    };
+    document.addEventListener("visibilitychange", h);
+    const frame = document.createElement("iframe");
+    frame.style.display = "none";
+    frame.src = "whatsapp://send?phone=6289510165059&text=" + pesan;
+    document.body.appendChild(frame);
+    setTimeout(function() { frame.remove(); }, 2500);
 }
