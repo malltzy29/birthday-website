@@ -46,6 +46,7 @@ function bukaSurprise() {
 
             rayakan({ particleCount: 120, spread: 100 });
             setTimeout(() => rayakan({ particleCount: 80, spread: 120, origin: { y: 0.4 } }), 400);
+            document.getElementById("tombolMinigameWrap").classList.remove("hidden");
 
         });
     });

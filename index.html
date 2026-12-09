@@ -132,12 +132,61 @@
 
         /* Lightbox */
         #lightbox { transition: opacity 0.3s ease; }
+
+        /* Hati melayang di latar */
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.25; }
+            100% { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
+        }
+        .bg-heart {
+            position: fixed;
+            bottom: -40px;
+            opacity: 0;
+            animation: floatUp 14s linear infinite;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Bintang berkelip */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .star {
+            position: absolute;
+            color: #bfdbfe;
+            animation: twinkle 2.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Glow kado */
+        .gift .gift-body {
+            filter: drop-shadow(0 0 12px rgba(147, 197, 253, 0.45));
+        }
+
+        /* Glow hero */
+        .hero-glow {
+            background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.28), transparent 65%);
+        }
     </style>
 </head>
 
 <body class="bg-[#071a2e] text-white">
     <!-- PROGRESS BACA -->
     <div id="progressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-400 to-blue-300 z-[60] w-0"></div>
+
+    <!-- HATI MELAYANG LATAR -->
+    <div aria-hidden="true">
+        <span class="bg-heart" style="left: 6%; animation-delay: 0s; font-size: 18px;">💙</span>
+        <span class="bg-heart" style="left: 18%; animation-delay: 3s; font-size: 26px;">💙</span>
+        <span class="bg-heart" style="left: 32%; animation-delay: 6s; font-size: 16px;">🤍</span>
+        <span class="bg-heart" style="left: 48%; animation-delay: 1.5s; font-size: 22px;">💙</span>
+        <span class="bg-heart" style="left: 62%; animation-delay: 8s; font-size: 18px;">💙</span>
+        <span class="bg-heart" style="left: 76%; animation-delay: 4.5s; font-size: 26px;">🤍</span>
+        <span class="bg-heart" style="left: 88%; animation-delay: 10s; font-size: 18px;">💙</span>
+    </div>
 
     <!-- MUSIK BACKGROUND -->
     <audio id="bgMusic" autoplay loop preload="auto">
@@ -153,9 +202,11 @@
         🎵 Nyalakan Musik
     </button>
 
-    <main class="min-h-screen flex items-center justify-center px-6">
+    <main class="min-h-screen flex items-center justify-center px-6 relative">
 
-        <div class="text-center max-w-xl fade-in">
+        <div class="hero-glow absolute inset-0 pointer-events-none"></div>
+
+        <div class="text-center max-w-xl fade-in relative">
 
             <p class="text-blue-300 text-sm tracking-[0.25em] uppercase mb-6">
                 sedikit sesuatu untuk kamu
@@ -606,7 +657,7 @@
         </div>
 
         <!-- TOMBOL KE MINIGAME -->
-        <div class="mt-14">
+        <div id="tombolMinigameWrap" class="hidden mt-14">
             <button
                 onclick="scrollKeMinigame()"
                 class="border border-blue-300/40 px-8 py-3 rounded-full
@@ -646,7 +697,13 @@
         </p>
 
         <!-- AREA PERMAINAN -->
-        <div id="gameArea" class="relative w-full h-[340px] md:h-[400px] rounded-3xl border border-blue-300/20 bg-[#0a2338] overflow-hidden">
+        <div id="gameArea" class="relative w-full h-[340px] md:h-[400px] rounded-3xl border border-blue-300/20 bg-gradient-to-b from-[#0d2c47] to-[#0a2338] overflow-hidden">
+
+            <span class="star text-sm" style="left: 12%; top: 14%;">✦</span>
+            <span class="star text-lg" style="left: 30%; top: 70%; animation-delay: 0.8s;">✦</span>
+            <span class="star text-sm" style="left: 55%; top: 8%; animation-delay: 1.4s;">✦</span>
+            <span class="star text-lg" style="left: 78%; top: 30%; animation-delay: 0.5s;">✦</span>
+            <span class="star text-sm" style="left: 88%; top: 75%; animation-delay: 1.9s;">✦</span>
 
             <div class="gift" id="gift1" data-gift="1" role="button" tabindex="0" aria-label="Kado 1" style="left: 8%; top: 12%;">
                 <div class="gift-bob">
@@ -697,6 +754,9 @@
             <div class="balloon text-6xl" style="left: 20%; animation-delay: 1.5s; filter: hue-rotate(120deg);">🎈</div>
             <div class="balloon text-5xl" style="left: 70%; animation-delay: 0.8s; filter: hue-rotate(220deg);">🎈</div>
             <div class="balloon text-6xl" style="left: 86%; animation-delay: 2.2s; filter: hue-rotate(300deg);">🎈</div>
+            <span class="star text-sm" style="left: 10%; top: 12%;">✦</span>
+            <span class="star text-lg" style="left: 88%; top: 18%; animation-delay: 1s;">✦</span>
+            <span class="star text-sm" style="left: 50%; top: 6%; animation-delay: 1.6s;">✦</span>
 
             <div class="relative">
                 <p class="text-blue-300 text-sm tracking-[0.25em] uppercase mb-5">
@@ -754,15 +814,18 @@
                 </p>
 
                 <div class="mt-10">
-                    <button
+                    <a
                         id="hugButton"
+                        href="https://wa.me/6289510165059?text=Halo%20Akmal%21%20%F0%9F%92%99%20Aku%20udah%20buka%20semua%20kado%20di%20website%20ulang%20tahunku%2C%20makasih%20banyak%20ya%21%20Ini%20peluk%20virtual%20buat%20kamu%20%F0%9F%A4%97%F0%9F%92%99%20Oh%20iya...%20aku%20mau%20minta%20kado%20dong%20%F0%9F%A5%BA%F0%9F%8E%81"
+                        target="_blank"
+                        rel="noopener"
                         onclick="kirimPeluk()"
-                        class="border border-blue-300/40 px-8 py-3 rounded-full
+                        class="inline-block border border-blue-300/40 px-8 py-3 rounded-full
                                text-sm hover:bg-blue-300 hover:text-[#071a2e]
                                transition duration-300"
                     >
-                        Kirim peluk virtual 🤗
-                    </button>
+                        Peluk Virtual dan minta kado ke akmal 🤗
+                    </a>
                     <p id="hugMessage" class="hidden mt-4 text-blue-100/80">
                         Peluk virtual terkirim! 🤗💙 Aku sayang kamu.
                     </p>
